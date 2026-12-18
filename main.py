@@ -117,6 +117,9 @@ def validate(line: str) -> None:
     # One clean punchline: no second sentence, nothing trailing the turn.
     assert not re.search(r"[.!?]", line), "no sentence punctuation; punch ends the line"
     assert line == line.strip(), "no leading/trailing whitespace"
+    # One-breath rhythm (C4): single spaces only. A double space reads
+    # as a typing artifact and breaks the subject-line cadence.
+    assert "  " not in line, "single spaces only; no typing artifacts"
     # Exactly one cause->consequence joint.
     assert line.count(" and ") == 1, "exactly one ' and ' joint"
     first, _, rest = line.partition(" and ")
@@ -126,14 +129,24 @@ def validate(line: str) -> None:
     assert verb in SELF_CAUSED_VERBS, "first clause must state a self-caused act"
     assert len(first) <= 45, "first clause must land the hook fast"
     # Consequence clause carries the complaint, punch on the last words.
+    # The marker must sit inside the closing three-word punch window
+    # (C4: the turn arrives on the last few words), not merely
+    # somewhere in the consequence clause.
     assert any(m in rest for m in COMPLAINT_MARKERS), "consequence must state the 'bug'"
+    punch_window = " ".join(rest.split()[-3:])
+    assert any(m in punch_window for m in COMPLAINT_MARKERS), \
+        "complaint marker must land in the closing punch window"
     assert rest.split()[-1] in {"on", "nothing", "dead", "black", "silent", "gone", "me"}, \
         "punch word must close the line"
     # Required elements: first-person reporter + one concrete detail.
+    # The counted detail must ride with the hook in the first clause
+    # (C3: quantified obliviousness lands before the joint, while the
+    # reader is still meeting the reporter).
     assert re.search(r"\bI\b", line), "first-person reporter required"
     words = {w.strip(",").lower() for w in line.split()}
-    assert words & NUMBER_WORDS or re.search(r"\d", line), \
-        "a concrete specific detail (count) is required"
+    first_words = {w.strip(",").lower() for w in first.split()}
+    assert first_words & NUMBER_WORDS or re.search(r"\d", first), \
+        "a concrete specific detail (count) is required in the hook clause"
     # No filler, no throat-clearing openers.
     assert not (words & FILLER_WORDS), "filler words delay the turn"
     assert not line.lower().startswith(FILLER_OPENERS), "no throat-clearing opener"
