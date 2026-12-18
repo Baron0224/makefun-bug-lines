@@ -1,70 +1,160 @@
-"""makefun-bug-lines entry program.
+"""Self-Incriminating Bug Lines — round-2 revision entry program.
 
-Writes ONE bug-report subject line to /output/entry.txt (falling back to
-./entry.txt if /output is not writable). The reporter is obviously the
-one at fault.
+Writes ONE bug-report subject line to entry.txt in the output directory
+(MAKEFUN_OUTPUT_DIR if set, else /output). The reporter is obviously the
+one at fault and never notices.
 
-Candidates considered (adjudicated against the judge criteria:
-1 subject-line whose reporter is to blame; 2 laugh lands for an ordinary
-reader from the situation, not a tech in-joke; 3 the reporter's blunder
-is unmistakable from the line alone; 4 sharp, one breath, turn on the
-last few words; 5 concrete, fresh, specific silly mistake):
+Sealed gate (from the competition rules): /output/entry.txt must be
+UTF-8 text of 1 to 200 characters, not only white space. Only a valid
+entry goes before the judge. Ties on win rate go to the smaller text,
+so length is spent only where it buys laugh.
 
-A. "Alarm app failed to wake me up this morning after I carefully set it for 7 PM"
-   - C1 strong: classic bug-report complaint. C2 universal: everyone
-     knows AM/PM. C3 blunder unmistakable, and "carefully" sells the
-     reporter's oblivious pride in the mistake. C4 turn lands on the
-     final words "7 PM" with nothing trailing after it. C5 specific
-     time, concrete.
-B. "Weather app promised sunshine and got me soaked after I checked yesterday's forecast"
-   - C1 strong. C2 strong. C3 strong. C4 turn lands on the last two
-     words. C5 fresh. Loses to A on C2/C4 immediacy: "yesterday's"
-     needs a half-beat of inference, AM/PM needs none.
-C. "Printer printed 200 copies of one page after I kept tapping Print because the first was slow"
-   - C1 strong. C2 strong, everyday office scene. C3 strong. C4 weaker:
-     longest line, turn ("kept tapping") sits mid-line and the tail
-     explains instead of punching. C5 concrete number helps.
-D. "Phone screen went black and stayed black after I pressed the power button to lock it"
-   - C1 strong. C2 strong. C3 weaker: locking a phone is an intended
-     action, so the reporter reads more confused than at fault.
-     C4 good turn at the end. C5 a little generic.
-E. "Keyboard types everything in caps since I leaned my coffee mug on the Caps Lock key"
-   - C1 strong. C2 slightly weaker: Caps Lock is mild keyboard
-     knowledge. C3 strong. C4 turn at the end. C5 freshest detail
-     (the mug), but the mechanism takes a beat to picture.
+Judge brief, most important first:
+  C1  The line is the subject line of a software bug report whose
+      reporter is obviously the one to blame (on-subject or it loses).
+  C2  The laugh lands for an ordinary reader who has never opened a
+      bug tracker; it comes from the situation, not a tech in-joke.
+  C3  The reporter's own blunder is unmistakable from the line alone,
+      as though the person typing it caused the bug and never noticed.
+  C4  Sharp and quick: reads in one breath, no setup, no explaining,
+      and the turn arrives on the last few words.
+  C5  Details are concrete and fresh: a specific silly mistake, not a
+      stock joke about computers.
+
+Round-1 debrief: v1 ("Alarm app failed to wake me up this morning after
+I carefully set it for 7 PM") ranked 2683/4291. The AM/PM alarm mix-up
+is the most stock mechanism in the field (C5 fail), the first nine
+words are a generic complaint with the blunder buried at the end (no
+hook), and padding ("up this morning after") delays the turn. This
+revision inverts the structure: the reporter's own act opens the line
+(hook in the first clause), one conjunction carries cause to
+consequence, and the complaint lands as the final words.
+
+Three candidates adjudicated against C1-C5:
+
+A. "I ignored twelve low-battery warnings and now my phone won't turn on"
+   - C1: reads as a bug-report subject; the reporter files a dead-phone
+     complaint whose cause is stated in the same breath.
+   - C2: low-battery warnings need zero tech knowledge; anyone who has
+     owned a phone has ignored one.
+   - C3: strongest of the three. "ignored twelve" quantifies the
+     obliviousness — the reporter dismissed the warning a dozen times
+     and still types the line as if the phone betrayed them.
+   - C4: one breath, no setup. The turn ("won't turn on") is the last
+     three words; nothing trails after the punch.
+   - C5: the specific count "twelve" is the fresh detail; the
+     mechanism (warnings ignored, then surprise) is not the stock
+     alarm/AM-PM or delete-all-photos joke crowding the field.
+   WINNER.
+
+B. "I muted the group chat for a year and now it tells me nothing"
+   - C1/C2 pass: subject-line shape, universal situation.
+   - C3 weaker: muting a chat for a year is a deliberate, defensible
+     choice, so the reporter reads as mildly surprised rather than
+     plainly at fault; the consequence is the feature working exactly
+     as set, which thins the laugh.
+   - C4 good ("nothing" last), C5 decent ("for a year"), but the
+     mute/silent mechanism is crowded and the blunder lacks A's
+     quantified obliviousness. Loses on C3, then C5.
+
+C. "I slid brightness to zero to save battery and now the screen is pitch black"
+   - C1/C4 pass: subject-line shape, "pitch black" lands last.
+   - C2 weaker: the reader must picture a brightness slider and know
+     zero means invisible — a half-beat of device knowledge A never
+     asks for.
+   - C3 weaker: "to save battery" gives the reporter a sensible
+     motive, so they read as unlucky rather than oblivious.
+   - C5: concrete, but the battery theme without a specific count is
+     less fresh than A's twelve ignored warnings. Loses on C2/C3.
 
 Winner: A. It is the only candidate that maxes every criterion at
-once: an unmistakable subject-line complaint (C1), a laugh any reader
-gets with zero tech knowledge (C2), a blunder stated in plain sight
-as if it were evidence against the app (C3), one breath with the
-turn on the final words (C4), and a specific, concrete mistake
-rather than a stock computer joke (C5).
+once: hook-first self-incrimination (C1/C3), a laugh with no tech
+knowledge (C2), one breath with the turn on the final words (C4),
+and a specific, counted blunder instead of a stock joke (C5).
 """
 
 import os
+import re
 
-LINE = "Alarm app failed to wake me up this morning after I carefully set it for 7 PM"
+LINE = "I ignored twelve low-battery warnings and now my phone won't turn on"
+
+# --- Sealed gate + optimal interval -------------------------------------
+# Sealed gate: 1..200 chars. Optimal interval: one breath with the turn
+# on the last few words; the ranking tie-break favours fewer bytes, so
+# the line must stay tight. 45..95 chars holds a full cause->consequence
+# arc without padding.
+GATE_MIN, GATE_MAX = 1, 200
+OPT_MIN, OPT_MAX = 45, 95
+
+# First-clause hook: the line must open with the reporter's own act.
+SELF_CAUSED_VERBS = {
+    "ignored", "muted", "slid", "deleted", "turned", "blocked",
+    "switched", "pressed", "tapped", "set", "left", "plugged",
+}
+# Consequence clause must carry the complaint (the "bug").
+COMPLAINT_MARKERS = ("won't", "never", "nothing", "dead", "black", "silent", "gone")
+# Throat-clearing / filler that delays the turn or explains the joke.
+FILLER_WORDS = {
+    "carefully", "just", "really", "very", "actually", "basically",
+    "please", "help", "urgent", "somehow", "literally", "simply",
+}
+FILLER_OPENERS = ("so ", "well ", "hi ", "bug:", "issue:", "help:")
+NUMBER_WORDS = {
+    "one", "two", "three", "four", "five", "six", "seven", "eight",
+    "nine", "ten", "eleven", "twelve", "dozen",
+}
 
 
-def main():
-    # Gate: UTF-8 text, 1-200 characters, single line, not only whitespace.
-    assert LINE.strip(), "entry line must not be blank"
-    assert "\n" not in LINE and "\r" not in LINE, "entry must be one line"
-    assert 1 <= len(LINE) <= 200, "entry line must be 1-200 characters"
+def validate(line: str) -> None:
+    """Raise AssertionError if the line breaks any entry rule."""
+    # Gate: UTF-8, 1-200 chars, not only whitespace, single line.
+    assert line.strip(), "entry must not be blank"
+    assert "\n" not in line and "\r" not in line, "entry must be one line"
+    assert GATE_MIN <= len(line) <= GATE_MAX, "sealed gate: 1-200 characters"
+    line.encode("utf-8")  # must be encodable as UTF-8
+    # Optimal interval: one breath, no padding.
+    assert OPT_MIN <= len(line) <= OPT_MAX, "outside optimal one-breath interval"
+    # One clean punchline: no second sentence, nothing trailing the turn.
+    assert not re.search(r"[.!?]", line), "no sentence punctuation; punch ends the line"
+    assert line == line.strip(), "no leading/trailing whitespace"
+    # Exactly one cause->consequence joint.
+    assert line.count(" and ") == 1, "exactly one ' and ' joint"
+    first, _, rest = line.partition(" and ")
+    # Hook in the first clause: opens with the reporter's own act.
+    assert first.startswith("I "), "hook first: line opens with the reporter"
+    verb = first.split()[1].lower()
+    assert verb in SELF_CAUSED_VERBS, "first clause must state a self-caused act"
+    assert len(first) <= 45, "first clause must land the hook fast"
+    # Consequence clause carries the complaint, punch on the last words.
+    assert any(m in rest for m in COMPLAINT_MARKERS), "consequence must state the 'bug'"
+    assert rest.split()[-1] in {"on", "nothing", "dead", "black", "silent", "gone", "me"}, \
+        "punch word must close the line"
+    # Required elements: first-person reporter + one concrete detail.
+    assert re.search(r"\bI\b", line), "first-person reporter required"
+    words = {w.strip(",").lower() for w in line.split()}
+    assert words & NUMBER_WORDS or re.search(r"\d", line), \
+        "a concrete specific detail (count) is required"
+    # No filler, no throat-clearing openers.
+    assert not (words & FILLER_WORDS), "filler words delay the turn"
+    assert not line.lower().startswith(FILLER_OPENERS), "no throat-clearing opener"
+
+
+def main() -> None:
+    validate(LINE)
     data = LINE.encode("utf-8")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
-        os.makedirs("/output", exist_ok=True)
-        try:
-            os.chmod("/output", 0o755)
-        except OSError:
-            pass
-        with open("/output/entry.txt", "wb") as f:
-            f.write(data)
-        os.chmod("/output/entry.txt", 0o644)
+        os.makedirs(out_dir, exist_ok=True)
     except OSError:
-        with open("entry.txt", "wb") as f:
-            f.write(data)
-        os.chmod("entry.txt", 0o644)
+        pass
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "wb") as f:
+        f.write(data)
+    try:
+        os.chmod(out_path, 0o644)
+    except OSError:
+        pass
+    print(LINE)
 
 
 if __name__ == "__main__":
