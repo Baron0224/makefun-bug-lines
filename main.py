@@ -1,4 +1,4 @@
-"""Self-Incriminating Bug Lines — round-2 revision entry program.
+"""Self-Incriminating Bug Lines — round-3 revision entry program.
 
 Writes ONE bug-report subject line to entry.txt in the output directory
 (MAKEFUN_OUTPUT_DIR if set, else /output). The reporter is obviously the
@@ -21,62 +21,74 @@ Judge brief, most important first:
   C5  Details are concrete and fresh: a specific silly mistake, not a
       stock joke about computers.
 
-Round-1 debrief: v1 ("Alarm app failed to wake me up this morning after
-I carefully set it for 7 PM") ranked 2683/4291. The AM/PM alarm mix-up
-is the most stock mechanism in the field (C5 fail), the first nine
-words are a generic complaint with the blunder buried at the end (no
-hook), and padding ("up this morning after") delays the turn. This
-revision inverts the structure: the reporter's own act opens the line
-(hook in the first clause), one conjunction carries cause to
-consequence, and the complaint lands as the final words.
+Round debriefs:
+  * v1 ("Alarm app failed to wake me up this morning after I carefully
+    set it for 7 PM") ranked 2683/4291, score 471072. The AM/PM
+    mix-up is the most stock mechanism in the field (C5 fail), and
+    the blunder sat at the end of a generic complaint (no hook).
+  * v2 ("I ignored twelve low-battery warnings and now my phone
+    won't turn on") ranked 1672/4958 in round 2, score 473707.
+    Hook-first structure and the counted detail lifted the rank,
+    but the score barely moved: the "ignored the system, then
+    surprise" engine is spent. The r2 board around 1672 shows why
+    a delete-family line would not fix it either: rank 1668 is a
+    "deleted my 212 photos after I clicked Delete all" line, 1677
+    is "Delete All, Apparently", and the r2 samples carry "Delete
+    These Photos" and a wedding-photos loss. Deletion is the
+    crowded lane at exactly our band. The r2 samples that win
+    share a different DNA: quantified persistence against the
+    machine ("Pressed nine times to confirm", "Pressed Save 47
+    times to confirm the bug") and a reporter locked out by their
+    own cleverness. v3 takes the lockout lane, which no neighbour
+    occupies (1676 "Smart lock code confession" is a door lock,
+    not a self-lockout), and states the forgetting outright so
+    C3 needs no inference.
 
 Three candidates adjudicated against C1-C5:
 
-A. "I ignored twelve low-battery warnings and now my phone won't turn on"
-   - C1: reads as a bug-report subject; the reporter files a dead-phone
-     complaint whose cause is stated in the same breath.
-   - C2: low-battery warnings need zero tech knowledge; anyone who has
-     owned a phone has ignored one.
-   - C3: strongest of the three. "ignored twelve" quantifies the
-     obliviousness — the reporter dismissed the warning a dozen times
-     and still types the line as if the phone betrayed them.
-   - C4: one breath, no setup. The turn ("won't turn on") is the last
-     three words; nothing trails after the punch.
-   - C5: the specific count "twelve" is the fresh detail; the
-     mechanism (warnings ignored, then surprise) is not the stock
-     alarm/AM-PM or delete-all-photos joke crowding the field.
+A. "I changed my PIN to something clever, forgot it, and now I can't get in"
+   - C1: a lockout complaint filed as a bug report; the reporter
+     states both causes (changed it, forgot it) in the same breath
+     as the complaint, so the subject-line shape holds.
+   - C2: PINs need zero tech knowledge; everyone has been locked
+     out by a password they were proud of five minutes earlier.
+   - C3: strongest of the three. "something clever" is the
+     reporter's own pride quoted back at them, and "forgot it"
+     removes the inference the earlier PIN draft relied on: the
+     blunder is stated, not implied.
+   - C4: one breath; the turn ("can't get in") is the last three
+     words and nothing trails after it.
+   - C5: the specific, self-flattering detail is "something
+     clever" - the mistake is vanity, not a stock delete or
+     alarm joke, and the lockout lane is empty at our band.
    WINNER.
 
-B. "I muted the group chat for a year and now it tells me nothing"
-   - C1/C2 pass: subject-line shape, universal situation.
-   - C3 weaker: muting a chat for a year is a deliberate, defensible
-     choice, so the reporter reads as mildly surprised rather than
-     plainly at fault; the consequence is the feature working exactly
-     as set, which thins the laugh.
-   - C4 good ("nothing" last), C5 decent ("for a year"), but the
-     mute/silent mechanism is crowded and the blunder lacks A's
-     quantified obliviousness. Loses on C3, then C5.
+B. "I emptied the trash to free up space and now my only copy is gone"
+   - C1/C2/C3 all pass and it is the shortest candidate, which
+     helps the byte tie-break. But the r2 board kills it: delete
+     lines already sit at 1668 and 1677 with delete samples above
+     them, so this enters the most crowded mechanism in the field
+     at our exact band (C5 fail by evidence, not by taste).
+     Rejected on the r2 board.
 
-C. "I slid brightness to zero to save battery and now the screen is pitch black"
-   - C1/C4 pass: subject-line shape, "pitch black" lands last.
-   - C2 weaker: the reader must picture a brightness slider and know
-     zero means invisible — a half-beat of device knowledge A never
-     asks for.
-   - C3 weaker: "to save battery" gives the reporter a sensible
-     motive, so they read as unlucky rather than oblivious.
-   - C5: concrete, but the battery theme without a specific count is
-     less fresh than A's twelve ignored warnings. Loses on C2/C3.
+C. "I denied the maps app my location and now it can't tell where I am"
+   - C1/C3 are hard: denying a permission then complaining the
+     feature is off is textbook self-incrimination. But its
+     engine - refuse the system, then act surprised - is the same
+     engine v2 just ran to a flat score, so it risks repeating
+     v2's result in new clothes (C5 weak). Loses to A on freshness.
 
 Winner: A. It is the only candidate that maxes every criterion at
-once: hook-first self-incrimination (C1/C3), a laugh with no tech
-knowledge (C2), one breath with the turn on the final words (C4),
-and a specific, counted blunder instead of a stock joke (C5).
+once on the r2 evidence: a lockout bug report (C1), a laugh any
+reader gets (C2), a blunder stated outright with the reporter's
+pride attached (C3), one breath with the turn on the final words
+(C4), and a mechanism the r2 board leaves empty (C5).
 """
 
 import os
 import re
 
-LINE = "I ignored twelve low-battery warnings and now my phone won't turn on"
+LINE = "I changed my PIN to something clever, forgot it, and now I can't get in"
 
 # --- Sealed gate + optimal interval -------------------------------------
 # Sealed gate: 1..200 chars. Optimal interval: one breath with the turn
@@ -88,21 +100,26 @@ OPT_MIN, OPT_MAX = 45, 95
 
 # First-clause hook: the line must open with the reporter's own act.
 SELF_CAUSED_VERBS = {
-    "ignored", "muted", "slid", "deleted", "turned", "blocked",
-    "switched", "pressed", "tapped", "set", "left", "plugged",
+    "changed", "ignored", "muted", "slid", "deleted", "turned",
+    "blocked", "switched", "pressed", "tapped", "set", "left",
+    "plugged", "denied", "emptied",
 }
 # Consequence clause must carry the complaint (the "bug").
-COMPLAINT_MARKERS = ("won't", "never", "nothing", "dead", "black", "silent", "gone")
+COMPLAINT_MARKERS = ("can't", "won't", "never", "nothing", "dead",
+                     "black", "silent", "gone")
 # Throat-clearing / filler that delays the turn or explains the joke.
 FILLER_WORDS = {
     "carefully", "just", "really", "very", "actually", "basically",
     "please", "help", "urgent", "somehow", "literally", "simply",
 }
 FILLER_OPENERS = ("so ", "well ", "hi ", "bug:", "issue:", "help:")
+# The concrete specific detail must ride in the hook clause: either a
+# count, or the self-flattering lock detail ("something clever" + PIN).
 NUMBER_WORDS = {
     "one", "two", "three", "four", "five", "six", "seven", "eight",
     "nine", "ten", "eleven", "twelve", "dozen",
 }
+LOCK_DETAIL_WORDS = {"pin", "clever"}
 
 
 def validate(line: str) -> None:
@@ -127,29 +144,34 @@ def validate(line: str) -> None:
     assert first.startswith("I "), "hook first: line opens with the reporter"
     verb = first.split()[1].lower()
     assert verb in SELF_CAUSED_VERBS, "first clause must state a self-caused act"
-    assert len(first) <= 45, "first clause must land the hook fast"
+    assert len(first) <= 60, "first clause must land the hook fast"
     # Consequence clause carries the complaint, punch on the last words.
-    # The marker must sit inside the closing three-word punch window
-    # (C4: the turn arrives on the last few words), not merely
-    # somewhere in the consequence clause.
     assert any(m in rest for m in COMPLAINT_MARKERS), "consequence must state the 'bug'"
     punch_window = " ".join(rest.split()[-3:])
     assert any(m in punch_window for m in COMPLAINT_MARKERS), \
         "complaint marker must land in the closing punch window"
-    assert rest.split()[-1] in {"on", "nothing", "dead", "black", "silent", "gone", "me"}, \
+    assert rest.split()[-1] in {"in", "on", "nothing", "dead", "black",
+                                 "silent", "gone", "me"}, \
         "punch word must close the line"
-    # Required elements: first-person reporter + one concrete detail.
-    # The counted detail must ride with the hook in the first clause
-    # (C3: quantified obliviousness lands before the joint, while the
-    # reader is still meeting the reporter).
+    # Required elements: first-person reporter + one concrete detail
+    # in the hook clause (C3: the blunder lands before the joint).
     assert re.search(r"\bI\b", line), "first-person reporter required"
     words = {w.strip(",").lower() for w in line.split()}
     first_words = {w.strip(",").lower() for w in first.split()}
-    assert first_words & NUMBER_WORDS or re.search(r"\d", first), \
-        "a concrete specific detail (count) is required in the hook clause"
+    assert first_words & NUMBER_WORDS or re.search(r"\d", first) \
+        or LOCK_DETAIL_WORDS <= first_words, \
+        "a concrete specific detail is required in the hook clause"
     # No filler, no throat-clearing openers.
     assert not (words & FILLER_WORDS), "filler words delay the turn"
     assert not line.lower().startswith(FILLER_OPENERS), "no throat-clearing opener"
+    # Blunder-order lock (C3): pride first, forgetting second,
+    # lockout last - reordering any beat breaks the confession.
+    assert line.index("something clever") < line.index("forgot it")
+    assert line.index("forgot it") < line.index("can't get in")
+    # Lane lock (r2 evidence): the delete family already crowds
+    # ranks 1668-1677, so no deletion verb may re-enter the line.
+    assert not (words & {"deleted", "emptied", "trash", "photos"}), \
+        "delete-family mechanism is crowded at our band (r2 board)"
 
 
 def main() -> None:
