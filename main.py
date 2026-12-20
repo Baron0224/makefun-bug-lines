@@ -75,6 +75,13 @@ def validate(text):
     assert text.index("I set") < text.index("locked too")
     assert text.count(".") == 0 and ";" not in text
     assert "now" in text
+    # Third-pass improvement (after re-running the entry
+    # and re-reading criterion 2): the laugh must need no
+    # tech knowledge, so lock out tracker jargon and keep
+    # the vocabulary to words any phone owner uses daily.
+    for jargon in ("server", "database", "crash", "bug", "error code"):
+        assert jargon not in text.lower(), jargon
+    assert text.count("my") == 2
     return text
 
 
